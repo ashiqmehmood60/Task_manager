@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task Manager</title>
+<style>
+  body { font-family: "Trebuchet MS", sans-serif; max-width: 44rem; margin: 0 auto; padding: 1rem; background: #eef3f1; color: #14302b; }
+  h1 { border-bottom: 6px solid #0f766e; padding-bottom: .4rem; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 2rem; }
+  form { display: flex; gap: .5rem; }
+  input { flex: 1; min-width: 0; padding: .6rem; border: 1px solid #5b7a73; }
+  button { padding: .6rem 1rem; border: 0; background: #0f766e; color: #fff; cursor: pointer; }
+  li { padding: .3rem 0; }
+</style>
+</head>
+<body>
+<h1>Task Manager</h1>
+<p id="stats">Loading…</p>
+<div class="cols">
+  <section>
+    <h2>Tasks</h2>
+    <form data-type="tasks" data-field="title"><input aria-label="Task title" placeholder="New task" required><button>Add task</button></form>
+    <ul id="tasks"></ul>
+  </section>
+  <section>
+    <h2>Members</h2>
+    <form data-type="members" data-field="name"><input aria-label="Member name" placeholder="Member name" required><button>Add member</button></form>
+    <ul id="members"></ul>
+  </section>
+</div>
+<p><small>Version: <span id="version"></span></small></p>
+<script>
+const get = (url) => fetch(url).then((r) => r.json());
+async function load() {
+  for (const [type, field] of [['tasks', 'title'], ['members', 'name']]) {
+    const items = await get('/api/' + type);
+    document.getElementById(type).replaceChildren(...items.map((i) => {
+      const li = document.createElement('li');
+      li.textContent = i[field];
+      return li;
+    }));
+  }
+  const s = await get('/api/stats');
+  document.getElementById('stats').textContent = `Total tasks: ${s.tasks}. Total members: ${s.members}.`;
+  document.getElementById('version').textContent = await fetch('/version').then((r) => r.text());
+}
+document.querySelectorAll('form').forEach((form) => form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const input = form.querySelector('input');
+  await fetch('/api/' + form.dataset.type, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ [form.dataset.field]: input.value })
+  });
+  input.value = '';
+  load();
+}));
+load();
+</script>
+</body>
+</html>
