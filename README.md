@@ -1,6 +1,6 @@
 # Task Manager
 
-Node.js and Express app with three modules: tasks, members and a dashboard. Data is kept in memory.
+Node.js and Express app with three modules: tasks, members, and a dashboard. Data is kept in memory.
 
 ## Run
 
