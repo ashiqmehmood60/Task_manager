@@ -1,11 +1,11 @@
 pipeline {
   agent any
-  triggers { githubPush() }
+  triggers { pollSCM('H/2 * * * *') }
   environment {
-    IMAGE = "DOCKERHUB_USER/task-manager:jenkins-${BUILD_NUMBER}"
+    IMAGE = "ashiqmehmood60/task-manager:jenkins-${BUILD_NUMBER}"
     TAG = "jenkins-${BUILD_NUMBER}"
-    APP_NAME = "APP_NAME"
-    APP_HOST = "APP_HOST"
+    APP_NAME = "ashiq-task-manager"
+    APP_HOST = "ashiq-task-manager.azurewebsites.net"
   }
   stages {
     stage('Checkout')     { steps { checkout scm } }
@@ -23,7 +23,7 @@ pipeline {
       withCredentials([usernamePassword(credentialsId: 'azure-sp', usernameVariable: 'ID', passwordVariable: 'SECRET'),
                        string(credentialsId: 'azure-tenant', variable: 'TENANT')]) {
         sh 'az login --service-principal -u "$ID" -p "$SECRET" --tenant "$TENANT"'
-        sh 'az webapp config container set -g rg-taskapp -n $APP_NAME --container-image-name $IMAGE'
+        sh 'az webapp config container set -g task-rg -n $APP_NAME --container-image-name $IMAGE'
       }
     } }
     stage('Verify') { steps {
