@@ -1,0 +1,15 @@
+﻿<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task Summary</title>
+<body style="font-family:sans-serif;max-width:600px;margin:40px auto">
+<h1>Task Summary</h1>
+<p id="out">Loading...</p>
+<a href="/">Back to Task Manager</a>
+<script>
+fetch('/api/stats').then(r => r.json()).then(s => {
+  document.getElementById('out').textContent =
+    'Tasks: ' + s.tasks + ' | Members: ' + s.members;
+});
+</script>
+</body>
